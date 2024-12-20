@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>NC Neoteric Fission Reactor Design Generator</title>
+    <link rel="stylesheet" href="main.css"/>
+    <script src="https://code.jquery.com/jquery-3.5.0.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@2.9.3/dist/Chart.min.js"></script>
+    <script src="FissionOpt.js"></script>
+    <script src="main.js"></script>
+  </head>
+  <body>
+    <header>
+      <div>
+        <h2>NC-Neoteric Fission Reactor Designer</h2>
+        original by cyb0124, modified by tadyen <a href="https://github.com/tadyen/FissionOpt">source</a>
+      </div>
+      <br></br>
+      <div>
+        This tool generates a fission reactor design that maximizes effective power output, breeding speed or efficiency.
+
+        Modified for use for <a href="https://github.com/igentuman/NuclearCraft-Neoteric">NC Neoteric</a> version of Nuclearcraft in the <a href="https://github.com/ThePansmith/Monifactory">Monifactory</a> modpack.
+        
+        For the original version of this optimiser, click <a href="https://leu-235.com/">here</a> instead.
+      </div>
+    </header>
+    <section id="settings">
+      <div id="divStep1" class="divStep">
+        <b>Step 1</b>: Input the core (interior) size of the reactor:
+        <input type="text" id="sizeZ"> &times;
+        <input type="text" id="sizeX"> &times;
+        <input type="text" id="sizeY">
+      </div>
+      <div id="divStep2" class="divStep">
+        <b>Step 2</b>: Select the fuel to be used, or manually input fuel specifications.
+        <div>Fuel Base Power: <input type="text" id="fuelBasePower"> RF/t</div>
+        <div>Fuel Base Heat: <input text="text" id="fuelBaseHeat"> H/t</div>
+        <div class="fuelPresets"><table>
+          <tr>
+            <td>Fuel</td>
+            <td><a href="javascript:;" id="TBU">TBU</a>
+            <td><a href="javascript:;" id="LEU235">LEU-235</a>
+            <td><a href="javascript:;" id="HEU235">HEU-235</a>
+            <td><a href="javascript:;" id="LEU233">LEU-233</a>
+            <td><a href="javascript:;" id="HEU233">HEU-233</a>
+            <td><a href="javascript:;" id="LEN236">LEN-236</a>
+            <td><a href="javascript:;" id="HEN236">HEN-236</a>
+            <td><a href="javascript:;" id="LEP239">LEP-239</a>
+            <td><a href="javascript:;" id="HEP239">HEP-239</a>
+            <td><a href="javascript:;" id="LEP241">LEP-241</a>
+            <td><a href="javascript:;" id="HEP241">HEP-241</a>
+            <td><a href="javascript:;" id="LEA242">LEA-242</a>
+            <td><a href="javascript:;" id="HEA242">HEA-242</a>
+            <td><a href="javascript:;" id="LECm243">LECm-243</a>
+            <td><a href="javascript:;" id="HECm243">HECm-243</a>
+            <td><a href="javascript:;" id="LECm245">LECm-245</a>
+            <td><a href="javascript:;" id="HECm245">HECm-245</a>
+            <td><a href="javascript:;" id="LECm247">LECm-247</a>
+            <td><a href="javascript:;" id="HECm247">HECm-247</a>
+            <td><a href="javascript:;" id="LEB248">LEB-248</a>
+            <td><a href="javascript:;" id="HEB248">HEB-248</a>
+            <td><a href="javascript:;" id="LECf249">LECf-249</a>
+            <td><a href="javascript:;" id="HECf249">HECf-249</a>
+            <td><a href="javascript:;" id="LECf251">LECf-251</a>
+            <td><a href="javascript:;" id="HECf251">HECf-251</a>
+          </tr>
+        </table></div>
+      </div>
+      <div id="divStep3" class="divStep">
+        <b>Step 3</b>: If you want to limit the usage of a type of block, enter the maximum number allowed in the table below.
+        Enter zero to completely disable that block. You can hover over the acronym to see the full name of each block.
+        Active coolers are disabled by default. You can enable them by removing the zeros.
+        <table>
+          <thead><tr id="blockType"><th>Block Type</th>
+            <th class="Wt">Wt</th><th class="Rs">Rs</th><th class="Qz">Qz</th>
+            <th class="Au">Au</th><th class="Gs">Gs</th><th class="Lp">Lp</th>
+            <th class="Dm">Dm</th><th class="He">He</th><th class="Ed">Ed</th>
+            <th class="Cy">Cy</th><th class="Fe">Fe</th><th class="Em">Em</th>
+            <th class="Cu">Cu</th><th class="Sn">Sn</th><th class="Mg">Mg</th>
+            <th class="Al">Al</th><th class="As">As</th><th class="B">B</th>
+            <th class="ES">ES</th><th class="Ft">Ft</th><th class="Pb">Pb</th>
+            <th class="N">N</th><th class="Li">Li</th><th class="Mn">Mn</th>
+            <th class="NB">NB</th><th class="Nr">Nr</th><th class="Ob">Ob</th>
+            <th class="Pm">Pm</th><th class="Pp">Pp</th><th class="Ag">Ag</th>
+            <th class="Sl">Sl</th>
+            <th class="cell">[]</th><th class="mod">##</th>
+          </tr></thead>
+          <tbody>
+            <tr id="rate"><th>Cooling Rate (H/t)</th>
+              <td><input type="text"></td><td><input type="text"></td><td><input type="text"></td>
+              <td><input type="text"></td><td><input type="text"></td><td><input type="text"></td>
+              <td><input type="text"></td><td><input type="text"></td><td><input type="text"></td>
+              <td><input type="text"></td><td><input type="text"></td><td><input type="text"></td>
+              <td><input type="text"></td><td><input type="text"></td><td><input type="text"></td>
+              <td><input type="text"></td><td><input type="text"></td><td><input type="text"></td>
+              <td><input type="text"></td><td><input type="text"></td><td><input type="text"></td>
+              <td><input type="text"></td><td><input type="text"></td><td><input type="text"></td>
+              <td><input type="text"></td><td><input type="text"></td><td><input type="text"></td>
+              <td><input type="text"></td><td><input type="text"></td><td><input type="text"></td>
+              <td><input type="text"></td>
+              <td>&mdash;</td><td>&mdash;</td>
+            </tr>
+            <tr id="limit"><th>Max Allowed</th>
+              <td><input type="text"></td><td><input type="text"></td><td><input type="text"></td>
+              <td><input type="text"></td><td><input type="text"></td><td><input type="text"></td>
+              <td><input type="text"></td><td><input type="text"></td><td><input type="text"></td>
+              <td><input type="text"></td><td><input type="text"></td><td><input type="text"></td>
+              <td><input type="text"></td><td><input type="text"></td><td><input type="text"></td>
+              <td><input type="text"></td><td><input type="text"></td><td><input type="text"></td>
+              <td><input type="text"></td><td><input type="text"></td><td><input type="text"></td>
+              <td><input type="text"></td><td><input type="text"></td><td><input type="text"></td>
+              <td><input type="text"></td><td><input type="text"></td><td><input type="text"></td>
+              <td><input type="text"></td><td><input type="text"></td><td><input type="text"></td>
+              <td><input type="text"></td>
+              <td><input type="text"></td><td><input type="text"></td><td>
+            </tr>
+            <tr id="activeRate"><th>Active Rate (H/t)</th>
+              <td><input type="text"></td><td><input type="text"></td><td><input type="text"></td>
+              <td><input type="text"></td><td><input type="text"></td><td><input type="text"></td>
+              <td><input type="text"></td><td><input type="text"></td><td><input type="text"></td>
+              <td><input type="text"></td><td><input type="text"></td><td><input type="text"></td>
+              <td><input type="text"></td><td><input type="text"></td><td><input type="text"></td>
+              <td><input type="text"></td><td><input type="text"></td><td><input type="text"></td>
+              <td><input type="text"></td><td><input type="text"></td><td><input type="text"></td>
+              <td><input type="text"></td><td><input type="text"></td><td><input type="text"></td>
+              <td><input type="text"></td><td><input type="text"></td><td><input type="text"></td>
+              <td><input type="text"></td><td><input type="text"></td><td><input type="text"></td>
+              <td><input type="text"></td>
+              <td>&mdash;</td><td>&mdash;</td>
+            </tr>
+            <tr id="activeLimit"><th>Max Active Allowed</th>
+              <td><input type="text" value="0"></td><td><input type="text" value="0"></td><td><input type="text" value="0"></td>
+              <td><input type="text" value="0"></td><td><input type="text" value="0"></td><td><input type="text" value="0"></td>
+              <td><input type="text" value="0"></td><td><input type="text" value="0"></td><td><input type="text" value="0"></td>
+              <td><input type="text" value="0"></td><td><input type="text" value="0"></td><td><input type="text" value="0"></td>
+              <td><input type="text" value="0"></td><td><input type="text" value="0"></td><td><input type="text" value="0"></td>
+              <td><input type="text" value="0"></td><td><input type="text" value="0"></td><td><input type="text" value="0"></td>
+              <td><input type="text" value="0"></td><td><input type="text" value="0"></td><td><input type="text" value="0"></td>
+              <td><input type="text" value="0"></td><td><input type="text" value="0"></td><td><input type="text" value="0"></td>
+              <td><input type="text" value="0"></td><td><input type="text" value="0"></td><td><input type="text" value="0"></td>
+              <td><input type="text" value="0"></td><td><input type="text" value="0"></td><td><input type="text" value="0"></td>
+              <td><input type="text" value="0"></td>
+              <td>&mdash;</td><td>&mdash;</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div id="divStep4" class="divStep">
+        <b>Step 4 (Optional)</b>: Cooling rate data can be reset or manually modified here.
+        <a href="javascript:;" id="DefRate">Default</a>
+        Passive cooling rates are in the tooltip of each cooler item.
+      </div>
+      <div id="divStep5" class="divStep">
+        <b>Step 5</b>: Adjust the options below and click &ldquo;Run&rdquo; to start the optimization.<br>
+        <label><input type="checkbox" id="ensureActiveCoolerAccessible" checked>Ensure active coolers are accessible by piping.</label><br>
+        <label><input type="checkbox" id="ensureHeatNeutral" checked>Only generate heat neutral reactor.</label><br>
+        <div>
+          <div class="goalRadioSection">
+            <label><input type="radio" name="goal" value="0" checked>Optimize for power.</label><br>
+            <label><input type="radio" name="goal" value="1">Optimize for breeding (maximize fuel consumption rate).</label><br>
+            <label><input type="radio" name="goal" value="2">Optimize for efficiency.</label><br>
+          </div>
+        </div>
+        <label><input type="checkbox" id="symZ" checked>X symmetry</label>
+        <label><input type="checkbox" id="symX" checked>Y symmetry</label>
+        <label><input type="checkbox" id="symY" checked>Z symmetry</label><br>
+        <label><input type="checkbox" id="useNet" checked>Use reinforcement learning (requires more memory, slightly slower but can produce better design)</label><br>
+        <label><input type="checkbox" id="applyAdditionalGoals">Experimental. Apply additional goal custom targets to match.</label><br>
+        <div class="goalTableSection">
+          <table><caption>Custom Targets (Experimental)</caption>
+            <tbody>
+              <tr>
+                <td>Metric</td>
+                <td>Value #</td>
+                <td>Weight (&lt;float&gt; 0 to 1)</td>
+              </tr>
+              <tr>
+                <td>Primary|Secondary goal weights(&lt;float&gt; 0 to 1)</td>
+                <td><input type="text" id="goalWeightPrimary" value="1"></td>
+                <td><input type="text" id="goalWeightSecondary" value="1"></td>
+              </tr>
+              <tr>
+                <td>Net Heat (&lt;int&gt; H/t)</td>
+                <td><input type="text" id="goalNetHeat" value="-0"></td>
+                <td><input type="text" id="goalWeightNetHeat" value="1"></td>
+              </tr>
+              <tr>
+                <td>Duty Cycle (&lt;float&gt; %)</td>
+                <td><input type="text" id="goalDutyCycle" value="100"></td>
+                <td><input type="text" id="goalWeightDutyCycle" value="1"></td>
+              </tr>
+              <tr>
+                <td>Fuel Cells (&lt;uint&gt;)</td>
+                <td><input type="text" id="goalFuelCells" value="1"></td>
+                <td><input type="text" id="goalWeightFuelCells" value="1"></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="divStep">
+        <a href="javascript:;" id="run">Run</a>
+        <a href="javascript:;" id="pause" class="disabledLink">Pause</a>
+        <a href="javascript:;" id="stop" class="disabledLink">Stop</a>
+        <a href="javascript:;" id="save" class="disabledLink">Save JSON</a>
+      </div>
+      <div class="divStep">
+        <div id="progress"></div>
+        <div id="design"></div>
+      </div>
+    </section>
+    <footer>
+      <div>
+        The most efficient reactor doesn't produce the most power. To get a efficient reactor that can still generate lots of power,
+        you should optimize for power while limiting the cell count using the &ldquo;Max Allowed&rdquo; box for <span class="row cell" title="Reactor Cell">[]</span>.
+        To get the ideal cell count, divide the fuel's base processing time by the time you want a fuel to last.
+        Enabling symmetry and/or limiting block counts often speeds up the algorithm.
+        The algorithm uses fixed seed: different runs will always yield the same results unless there is an update to the algorithm (last update: 5/19/2020).
+        You can use <a href="https://www.curseforge.com/minecraft/mc-mods/building-gadgets">Building Gadgets</a> to automate the building of your reactor.
+        To do so, save the JSON of your design, load it up in <a href="https://github.com/hellrage/NC-Reactor-Planner/releases/tag/v1.2.25">Hellrage's Reactor Planner</a>,
+        and then click &ldquo;Generate BG string&rdquo;. Then you can paste it in the <a href="https://github.com/Direwolf20-MC/BuildingGadgets/wiki/Template-Manager">Template Manager</a>.<br>  
+      </div>
+      <span style="color:red;">Note: in Chrome, this tab won't run in background! If you want to switch to other tabs, drag this tab out as a dedicated window and don't minimize it.</span>
+    </footer>
+  </body>
+</html>

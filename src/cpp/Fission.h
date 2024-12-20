@@ -6,16 +6,31 @@
 namespace Fission {
   using Coords = std::vector<std::tuple<int, int, int>>;
 
-  constexpr int neutronReach(4);
+  constexpr int neutronReach(1);
   constexpr double modPower(1.0), modHeat(2.0);
+  // https://github.com/igentuman/NuclearCraft-Neoteric/blob/1.20/src/main/java/igentuman/nc/handler/config/FissionConfig.java
+  constexpr double configHeatMultiplier(3.24444444);
 
   enum {
     // Cooler
-    Water, Redstone, Quartz, Gold, Glowstone,
-    Lapis, Diamond, Helium, Enderium, Cryotheum,
-    Iron, Emerald, Copper, Tin, Magnesium, Active,
+    Water, Redstone, Quartz,
+    Gold, Glowstone, Lapis,
+    Diamond, Helium, Enderium,
+    Cryotheum, Iron, Emerald,
+    Copper, Tin, Magnesium,
+    // New in NC Neoteric:
+    Aluminium, Arsenic, Boron,
+    Endstone, Fluorite, Lead,
+    Nitrogen, Lithium, Manganese,
+    Netherbrick, Netherite, Obsidian,
+    Prismarine, Purpur, Silver,
+    Slime,
+    // Active variants
+    Active,
     // Other
-    Cell = Active * 2, Moderator, Air
+    Cell = Active * 2, Moderator,
+    // Air must be last
+    Air
   };
 
   enum {
@@ -33,16 +48,21 @@ namespace Fission {
     bool ensureHeatNeutral;
     int goal;
     bool symX, symY, symZ;
+    bool applyAdditionalGoals;
+    int goalNetHeat, goalFuelCells;
+    double goalDutyCycle;
+    double goalWeightPrimary, goalWeightSecondary;
+    double goalWeightNetHeat, goalWeightDutyCycle, goalWeightFuelCells;
   };
 
   struct Evaluation {
     // Raw
     Coords invalidTiles;
     double powerMult, heatMult, cooling;
-    int breed;
+    int fuelcells;
     // Computed
-    double heat, netHeat, dutyCycle, avgMult, power, avgPower, avgBreed, efficiency;
-
+    double heat, netHeat, dutyCycle, avgMult, power, avgPower, avgBreed, efficiency, breed;
+    double heatMultiplier, fitness;
     void compute(const Settings &settings);
   };
 
@@ -58,6 +78,7 @@ namespace Fission {
     bool countMult(int x, int y, int z, int dx, int dy, int dz);
     int countMult(int x, int y, int z);
     bool isActiveSafe(int tile, int x, int y, int z) const;
+    bool isBetweenSafe(int tile, int x, int y, int z) const;
     int countActiveNeighbors(int tile, int x, int y, int z) const;
     bool isTileSafe(int tile, int x, int y, int z) const;
     int countNeighbors(int tile, int x, int y, int z) const;
